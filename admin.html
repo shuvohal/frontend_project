@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Hind Siliguri',sans-serif}
+    :root{--p:#f97316;--s:#ea580c;--t:#0f172a;--mut:#475569;--g:#f1f5f9;--w:#fff;--b:#e2e8f0;--r:#ef4444;--ok:#16a34a;--info:#2563eb}
+    body{background:var(--g);color:var(--t)}
+    a{color:inherit;text-decoration:none}
+    .container{width:min(1200px,92%);margin:0 auto}
+
+    /* NAV */
+    .nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter: blur(10px);border-bottom:1px solid var(--b)}
+    .nav-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:1000}
+    .logoDot{width:14px;height:14px;border-radius:999px;background:var(--p);box-shadow:0 0 0 6px rgba(249,115,22,.15)}
+    .brand span{font-size:1.2rem}
+    .nav-links{display:flex;gap:12px;align-items:center}
+    .link{padding:10px 12px;border-radius:12px;color:var(--mut);font-weight:900}
+    .link:hover{background:var(--g);color:var(--t)}
+    .pill{background:var(--g);border:1px solid var(--b);padding:10px 12px;border-radius:999px;font-weight:1000;cursor:pointer}
+    .hamb{display:none;border:1px solid var(--b);background:var(--w);padding:10px 12px;border-radius:12px;font-weight:1000;cursor:pointer}
+    .mnav{display:none;border-top:1px solid var(--b);padding:10px 0}
+    .mnav .link{display:block}
+
+    /* Auth Gate */
+    .gate{min-height:calc(100vh - 72px);display:grid;place-items:center;padding:18px}
+    .card{width:min(520px,98%);background:#fff;border:1px solid var(--b);border-radius:18px;box-shadow:0 12px 28px rgba(2,6,23,.10);overflow:hidden}
+    .cardHd{padding:16px;background:linear-gradient(180deg, rgba(249,115,22,.18), #fff);border-bottom:1px solid var(--b)}
+    .cardHd h2{font-size:1.35rem;font-weight:1000}
+    .cardBd{padding:16px}
+    .fg{margin-bottom:12px}
+    label{display:block;margin-bottom:6px;font-weight:1000}
+    input{
+      width:100%;padding:12px;border-radius:14px;border:2px solid var(--b);
+      outline:none;font-weight:900;
+    }
+    input:focus{border-color:rgba(249,115,22,.7)}
+    .note{color:var(--mut);font-weight:850;margin-top:6px;line-height:1.6}
+    .err{display:none;margin-top:10px;color:var(--r);font-weight:1000}
+    .ok{display:none;margin-top:10px;color:var(--ok);font-weight:1000}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .btn{border:none;border-radius:14px;padding:12px 14px;cursor:pointer;font-weight:1000;flex:1}
+    .bG{background:#fff;border:1px solid var(--b)}
+    .bD{background:var(--ok);color:#fff}
+    .bV{background:var(--info);color:#fff}
+    .danger{background:var(--r);color:#fff}
+
+    /* Dashboard UI */
+    .section{padding:18px 0 26px}
+    .head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+    .title{font-size:1.5rem;font-weight:1000}
+    .mut{margin-top:6px;color:var(--mut);font-weight:850}
+
+    .stats{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:14px}
+    .stat{grid-column:span 3;background:#fff;border:1px solid var(--b);border-radius:18px;padding:14px;box-shadow:0 10px 22px rgba(2,6,23,.06)}
+    .stat h4{color:var(--mut);font-weight:1000}
+    .stat .n{margin-top:8px;font-size:1.6rem;font-weight:1000;color:var(--t)}
+    .stat .tag{margin-top:8px;display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid var(--b);background:var(--g);font-weight:1000}
+
+    .panel{margin-top:14px;background:#fff;border:1px solid var(--b);border-radius:18px;overflow:hidden;box-shadow:0 10px 22px rgba(2,6,23,.06)}
+    .panelHd{padding:14px;background:linear-gradient(180deg, rgba(241,245,249,.9), #fff);border-bottom:1px solid var(--b);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--b);background:#fff;font-weight:1000;color:var(--mut);cursor:pointer}
+    .chip.active{border-color:rgba(249,115,22,.55);background:rgba(249,115,22,.10);color:var(--t)}
+
+    .tableWrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:900px}
+    th,td{padding:12px;border-bottom:1px solid #eef2f7;text-align:left;vertical-align:top}
+    th{background:var(--g);font-weight:1000}
+    tr:hover{background:#fbfdff}
+
+    .st{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:1000;font-size:.85rem}
+    .st-p{background:#fef3c7;color:#92400e}
+    .st-pr{background:#dbeafe;color:#1e40af}
+    .st-d{background:#dcfce7;color:#166534}
+    .st-c{background:#fee2e2;color:#991b1b}
+
+    .btns{display:flex;gap:8px;flex-wrap:wrap}
+    .tbtn{border:none;border-radius:12px;padding:8px 10px;cursor:pointer;font-weight:1000}
+    .bView{background:var(--info);color:#fff}
+    .bProc{background:#f59e0b;color:#fff}
+    .bDel{background:var(--ok);color:#fff}
+    .bCan{background:var(--r);color:#fff}
+    .bDel2{background:#fff;border:1px solid var(--b)}
+    .tbtn:hover{filter:brightness(.98)}
+
+    /* Modal */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:200}
+    .overlay.active{display:block}
+    .modal{position:fixed;inset:0;display:none;z-index:300;place-items:center;padding:16px}
+    .modal.active{display:grid}
+    .mcard{width:min(920px,98%);background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--b);box-shadow:0 24px 60px rgba(0,0,0,.25)}
+    .mhd{padding:14px;background:var(--p);color:#fff;display:flex;justify-content:space-between;align-items:center;font-weight:1000}
+    .mhd button{border:none;background:transparent;color:#fff;font-size:18px;cursor:pointer}
+    .mbd{padding:14px;max-height:75vh;overflow:auto}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .ibox{border:1px solid var(--b);border-radius:16px;padding:12px;background:var(--g)}
+    .ibox h4{font-weight:1000;margin-bottom:8px}
+    .row{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+    .lab{width:140px;color:var(--mut);font-weight:1000}
+    .val{font-weight:900}
+    .items{margin-top:10px;border:1px solid var(--b);border-radius:16px;overflow:hidden}
+    .items table{min-width:720px}
+    .pimg{width:52px;height:64px;border-radius:12px;overflow:hidden;border:1px solid var(--b);background:#fff}
+    .pimg img{width:100%;height:100%;object-fit:cover}
+
+    @media(max-width:960px){ .stat{grid-column:span 6} }
+    @media(max-width:860px){
+      .nav-links{display:none}
+      .hamb{display:inline-flex}
+      .mnav{display:block}
+      .stat{grid-column:span 12}
+      .grid2{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav">
+  <div class="container">
+    <div class="nav-row">
+      <a class="brand" href="index.html"><span class="logoDot"></span><span>আসল পাঞ্জাবি</span></a>
+
+      <div class="nav-links">
+        <a class="link" href="index.html">Home</a>
+        <a class="link" href="checkout.html">Checkout</a>
+        <a class="link" href="admin.html">Admin</a>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="pill" onclick="location.href='checkout.html'">🛒 Cart (<span id="cartCount">0</span>)</div>
+        <button class="hamb" id="hambBtn">☰</button>
+      </div>
+    </div>
+
+    <div class="mnav" id="mnav" style="display:none">
+      <a class="link" href="index.html">Home</a>
+      <a class="link" href="checkout.html">Checkout</a>
+      <a class="link" href="admin.html">Admin</a>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH GATE -->
+<section class="gate" id="authGate" style="display:none">
+  <div class="card">
+    <div class="cardHd">
+      <h2 id="authTitle">Admin Login</h2>
+      <div class="note" id="authNote">Admin dashboard দেখতে হলে login লাগবে।</div>
+    </div>
+
+    <div class="cardBd">
+      <!-- SETUP (only once) -->
+      <div id="setupBox" style="display:none">
+        <div class="note">⚠️ Admin Setup একবারই হবে। সেটআপ হয়ে গেলে আর কেউ সেটআপ করতে পারবে না।</div>
+        <div class="fg">
+          <label>Username *</label>
+          <input id="suUser" placeholder="admin_username">
+        </div>
+        <div class="fg">
+          <label>Password *</label>
+          <input id="suPass" type="password" placeholder="minimum 8 chars (recommended)">
+        </div>
+        <div class="fg">
+          <label>Confirm Password *</label>
+          <input id="suPass2" type="password" placeholder="confirm password">
+        </div>
+
+        <div class="err" id="setupErr"></div>
+        <div class="ok" id="setupOk"></div>
+
+        <div class="actions">
+          <button class="btn bG" type="button" onclick="location.href='index.html'">Back</button>
+          <button class="btn bD" type="button" id="setupBtn">Save Setup</button>
+        </div>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginBox" style="display:none">
+        <div class="fg">
+          <label>Username</label>
+          <input id="lgUser" placeholder="your username">
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input id="lgPass" type="password" placeholder="your password">
+        </div>
+
+        <div class="err" id="loginErr"></div>
+        <div class="ok" id="loginOk"></div>
+
+        <div class="actions">
+          <button class="btn bG" type="button" onclick="location.href='index.html'">Back</button>
+          <button class="btn bV" type="button" id="loginBtn">Login</button>
+        </div>
+
+        <div class="note" style="margin-top:12px">
+          ❌ Forgot/Reset অপশন নেই (Security). Password হারালে LocalStorage reset করতে হবে।
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="section" id="dash" style="display:none">
+  <div class="container">
+    <div class="head">
+      <div>
+        <div class="title">Admin Dashboard</div>
+        <div class="mut">Orders দেখুন, status update করে deliver করুন।</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn bG" onclick="resetOrders()">Reset Orders</button>
+        <button class="btn danger" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><h4>Total Orders</h4><div class="n" id="stTotal">০</div><div class="tag">All</div></div>
+      <div class="stat"><h4>Pending</h4><div class="n" id="stPending">০</div><div class="tag">Pending</div></div>
+      <div class="stat"><h4>Delivered</h4><div class="n" id="stDelivered">০</div><div class="tag">Delivered</div></div>
+      <div class="stat"><h4>Total Revenue</h4><div class="n" id="stRevenue">৳ ০</div><div class="tag">Delivered only</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panelHd">
+        <div style="font-weight:1000">Orders</div>
+        <div class="filters" id="filters"></div>
+      </div>
+
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Customer</th>
+              <th>Date</th>
+              <th>Payment</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Details Modal -->
+<div class="overlay" id="ov"></div>
+<div class="modal" id="modal">
+  <div class="mcard">
+    <div class="mhd">
+      <div>Order Details</div>
+      <button onclick="closeModal()">✕</button>
+    </div>
+    <div class="mbd" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- your shared storage functions -->
+<script src="store.js"></script>
+
+<script>
+  // ---------------------------
+  // Auth (NO forgot/reset)
+  // ---------------------------
+  const ADMIN_KEY = "panjjabhi_admin";
+  const SESSION_KEY = "panjjabhi_admin_session";
+
+  const cartCountEl = document.getElementById("cartCount");
+  const hambBtn = document.getElementById("hambBtn");
+  const mnav = document.getElementById("mnav");
+
+  const authGate = document.getElementById("authGate");
+  const dash = document.getElementById("dash");
+  const setupBox = document.getElementById("setupBox");
+  const loginBox = document.getElementById("loginBox");
+
+  const setupErr = document.getElementById("setupErr");
+  const setupOk = document.getElementById("setupOk");
+  const loginErr = document.getElementById("loginErr");
+  const loginOk = document.getElementById("loginOk");
+
+  hambBtn.addEventListener("click", () => {
+    mnav.style.display = (mnav.style.display === "none" ? "block" : "none");
+  });
+
+  function getAdmin(){
+    try { return JSON.parse(localStorage.getItem(ADMIN_KEY)) || null; } catch { return null; }
+  }
+  function setAdmin(obj){
+    localStorage.setItem(ADMIN_KEY, JSON.stringify(obj));
+  }
+  function getSession(){
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY)) || null; } catch { return null; }
+  }
+  function setSession(v){
+    localStorage.setItem(SESSION_KEY, JSON.stringify(v));
+  }
+  function clearSession(){
+    localStorage.removeItem(SESSION_KEY);
+  }
+
+  function showGate(mode){
+    authGate.style.display = "grid";
+    dash.style.display = "none";
+    setupBox.style.display = (mode==="setup") ? "block" : "none";
+    loginBox.style.display = (mode==="login") ? "block" : "none";
+  }
+  function showDashboard(){
+    authGate.style.display = "none";
+    dash.style.display = "block";
+    render();
+  }
+
+  function initAuth(){
+    cartCountEl.textContent = cartCount();
+
+    const admin = getAdmin();
+    const session = getSession();
+
+    if(session?.loggedIn === true && admin){
+      showDashboard();
+      return;
+    }
+
+    if(!admin) showGate("setup");
+    else showGate("login");
+  }
+
+  // Setup once
+  document.getElementById("setupBtn").addEventListener("click", () => {
+    setupErr.style.display = "none";
+    setupOk.style.display = "none";
+
+    const u = document.getElementById("suUser").value.trim();
+    const p = document.getElementById("suPass").value;
+    const p2 = document.getElementById("suPass2").value;
+
+    if(!u || !p || !p2){
+      setupErr.textContent = "সব ফিল্ড পূরণ করুন।";
+      setupErr.style.display = "block";
+      return;
+    }
+    if(p.length < 6){
+      setupErr.textContent = "Password কমপক্ষে ৬ অক্ষরের হতে হবে। (৮+ recommended)";
+      setupErr.style.display = "block";
+      return;
+    }
+    if(p !== p2){
+      setupErr.textContent = "Password এবং Confirm Password মিলছে না।";
+      setupErr.style.display = "block";
+      return;
+    }
+
+    // Save
+    setAdmin({ username: u, password: p, createdAt: new Date().toISOString() });
+
+    setupOk.textContent = "✅ Setup complete! এখন Login করুন।";
+    setupOk.style.display = "block";
+    setTimeout(() => showGate("login"), 700);
+  });
+
+  // Login
+  document.getElementById("loginBtn").addEventListener("click", () => {
+    loginErr.style.display = "none";
+    loginOk.style.display = "none";
+
+    const admin = getAdmin();
+    const u = document.getElementById("lgUser").value.trim();
+    const p = document.getElementById("lgPass").value;
+
+    if(!u || !p){
+      loginErr.textContent = "Username এবং Password দিন।";
+      loginErr.style.display = "block";
+      return;
+    }
+
+    if(admin && admin.username === u && admin.password === p){
+      setSession({ loggedIn:true, at:new Date().toISOString() });
+      loginOk.textContent = "✅ Login Success!";
+      loginOk.style.display = "block";
+      setTimeout(showDashboard, 350);
+    } else {
+      loginErr.textContent = "ভুল Username বা Password।";
+      loginErr.style.display = "block";
+    }
+  });
+
+  window.logout = () => {
+    clearSession();
+    location.reload();
+  };
+
+  // ---------------------------
+  // Dashboard (orders)
+  // ---------------------------
+  const tbody = document.getElementById("tbody");
+  const filters = document.getElementById("filters");
+
+  const stTotal = document.getElementById("stTotal");
+  const stPending = document.getElementById("stPending");
+  const stDelivered = document.getElementById("stDelivered");
+  const stRevenue = document.getElementById("stRevenue");
+
+  const ov = document.getElementById("ov");
+  const modal = document.getElementById("modal");
+  const modalBody = document.getElementById("modalBody");
+
+  let activeFilter = "all";
+
+  function payText(m){
+    return ({ cod:"COD", bkash:"bKash", nagad:"Nagad", rocket:"Rocket" }[m] || m);
+  }
+
+  function buildFilters(){
+    const opts = [["all","All"],["pending","Pending"],["processing","Processing"],["delivered","Delivered"],["cancelled","Cancelled"]];
+    filters.innerHTML = "";
+    opts.forEach(([k,l])=>{
+      const b=document.createElement("button");
+      b.className="chip"+(k===activeFilter?" active":"");
+      b.textContent=l;
+      b.onclick=()=>{activeFilter=k;render();};
+      filters.appendChild(b);
+    });
+  }
+
+  function renderStats(orders){
+    stTotal.textContent = orders.length;
+    stPending.textContent = orders.filter(o=>o.status==="pending").length;
+    stDelivered.textContent = orders.filter(o=>o.status==="delivered").length;
+    const revenue = orders.filter(o=>o.status==="delivered").reduce((s,o)=>s+(o.total||0),0);
+    stRevenue.textContent = money(revenue);
+  }
+
+  function renderTable(){
+    const orders = getOrders();
+    renderStats(orders);
+
+    let list = orders;
+    if(activeFilter!=="all") list = orders.filter(o=>o.status===activeFilter);
+
+    tbody.innerHTML = "";
+    if(list.length===0){
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:16px;font-weight:1000;color:var(--mut)">কোনো অর্ডার নেই।</td></tr>`;
+      return;
+    }
+
+    list.forEach(o=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`
+        <td><b>${o.id}</b></td>
+        <td>
+          <div style="font-weight:1000">${o.customerName}</div>
+          <div style="color:var(--mut);font-weight:850">${o.customerPhone}</div>
+        </td>
+        <td>
+          <div style="font-weight:1000">${o.orderDate}</div>
+          <div style="color:var(--mut);font-weight:850">${o.orderTime}</div>
+        </td>
+        <td>
+          <div style="font-weight:1000">${payText(o.paymentMethod)}</div>
+          ${
+            o.paymentMethod!=="cod"
+              ? `<div style="color:var(--mut);font-weight:850">Trx: ${o.paymentInfo?.trxId || "-"}</div>`
+              : `<div style="color:var(--mut);font-weight:850">Pay on delivery</div>`
+          }
+        </td>
+        <td><b>${money(o.total)}</b></td>
+        <td><span class="${statusBadgeClass(o.status)}">${statusText(o.status)}</span></td>
+        <td>
+          <div class="btns">
+            <button class="tbtn bView" onclick="view('${o.id}')">View</button>
+            ${o.status==="pending" ? `<button class="tbtn bProc" onclick="setSt('${o.id}','processing')">Processing</button>` : ``}
+            ${o.status==="processing" ? `<button class="tbtn bDel" onclick="setSt('${o.id}','delivered')">Delivered</button>` : ``}
+            ${o.status!=="delivered" ? `<button class="tbtn bCan" onclick="setSt('${o.id}','cancelled')">Cancel</button>` : ``}
+            <button class="tbtn bDel2" onclick="del('${o.id}')">Delete</button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function render(){
+    cartCountEl.textContent = cartCount();
+    buildFilters();
+    renderTable();
+  }
+
+  window.setSt = (id, st) => { updateOrderStatus(id, st); render(); };
+  window.del = (id) => { if(confirm("Delete this order?")){ deleteOrder(id); render(); } };
+
+  window.view = (id) => {
+    const o = getOrders().find(x=>x.id===id);
+    if(!o) return;
+
+    const itemsRows = (o.items||[]).map(it=>`
+      <tr>
+        <td>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="pimg"><img src="${it.image||''}" alt=""></div>
+            <div style="font-weight:1000">${it.name}</div>
+          </div>
+        </td>
+        <td>${money(it.price)}</td>
+        <td>${it.quantity}</td>
+        <td><b>${money(it.price*it.quantity)}</b></td>
+      </tr>
+    `).join("");
+
+    modalBody.innerHTML = `
+      <div class="grid2">
+        <div class="ibox">
+          <h4>Order</h4>
+          <div class="row"><div class="lab">ID</div><div class="val">${o.id}</div></div>
+          <div class="row"><div class="lab">Date</div><div class="val">${o.orderDate} ${o.orderTime}</div></div>
+          <div class="row"><div class="lab">Status</div><div class="val"><span class="${statusBadgeClass(o.status)}">${statusText(o.status)}</span></div></div>
+          <div class="row"><div class="lab">Total</div><div class="val">${money(o.total)}</div></div>
+          ${o.deliveredDate?`<div class="row"><div class="lab">Delivered</div><div class="val">${o.deliveredDate}</div></div>`:``}
+        </div>
+
+        <div class="ibox">
+          <h4>Customer</h4>
+          <div class="row"><div class="lab">Name</div><div class="val">${o.customerName}</div></div>
+          <div class="row"><div class="lab">Phone</div><div class="val">${o.customerPhone}</div></div>
+          <div class="row"><div class="lab">Email</div><div class="val">${o.customerEmail||"-"}</div></div>
+          <div class="row"><div class="lab">Address</div><div class="val">${o.customerAddress}</div></div>
+          <div class="row"><div class="lab">Note</div><div class="val">${o.deliveryNote||"-"}</div></div>
+        </div>
+
+        <div class="ibox">
+          <h4>Payment</h4>
+          <div class="row"><div class="lab">Method</div><div class="val">${payText(o.paymentMethod)}</div></div>
+          ${
+            o.paymentMethod==="cod"
+              ? `<div class="row"><div class="lab">Info</div><div class="val">Pay on delivery</div></div>`
+              : `
+                <div class="row"><div class="lab">Paid From</div><div class="val">${o.paymentInfo?.paidFrom||"-"}</div></div>
+                <div class="row"><div class="lab">Trx ID</div><div class="val">${o.paymentInfo?.trxId||"-"}</div></div>
+              `
+          }
+        </div>
+      </div>
+
+      <div class="items">
+        <table>
+          <thead><tr><th>Item</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+          <tbody>${itemsRows}</tbody>
+        </table>
+      </div>
+    `;
+
+    ov.classList.add("active");
+    modal.classList.add("active");
+  };
+
+  window.closeModal = () => { ov.classList.remove("active"); modal.classList.remove("active"); };
+  ov.addEventListener("click", closeModal);
+
+  window.resetOrders = () => {
+    if(confirm("সব অর্ডার ডিলিট হবে, Continue?")){
+      localStorage.removeItem("panjjabhi_orders");
+      render();
+    }
+  };
+
+  // Boot
+  initAuth();
+</script>
+</body>
+</html>
